@@ -8,7 +8,7 @@
 body {
     margin: 0;
     overflow: hidden;
-    background: #87CEEB;
+    background: #87CEEB; /* আকাশী রঙ */
     font-family: Arial, sans-serif;
 }
 canvas {
@@ -24,15 +24,17 @@ canvas {
 const canvas = document.getElementById("game");
 const ctx = canvas.getContext("2d");
 
+// ফুল স্ক্রিন সেটআপ
 canvas.width = window.innerWidth;
 canvas.height = window.innerHeight;
 
-const groundHeight = 60;
+const groundHeight = 60; // মাটির উচ্চতা
 const groundY = canvas.height - groundHeight;
 
+// প্লেয়ার অবজেক্ট
 let player = {
     x: 50,
-    y: groundY - 50,
+    y: groundY - 50, // ঠিক মাটির ওপরে থাকবে
     width: 40,
     height: 50,
     velocityY: 0,
@@ -51,16 +53,18 @@ function createObstacle() {
     
     obstacles.push({
         x: canvas.width,
-        y: groundY - obstacleHeight,
+        y: groundY - obstacleHeight, // ঠিক মাটির ওপরে অবস্ট্যাকল তৈরি হবে
         width: 30,
         height: obstacleHeight
     });
 }
 
+// প্রতি ১.৫ সেকেন্ডে অবস্ট্যাকল তৈরি হবে
 gameInterval = setInterval(createObstacle, 1500);
 
+// কন্ট্রোল: মোবাইল টাচ এবং পিসি স্পেসবার
 document.addEventListener("touchstart", (e) => {
-    e.preventDefault();
+    e.preventDefault(); // জুম বা স্ক্রোল বন্ধ করতে
     jump();
 });
 document.addEventListener("mousedown", jump);
@@ -70,24 +74,28 @@ document.addEventListener("keydown", e => {
 
 function jump() {
     if (!player.jumping) {
-        player.velocityY = -16;
+        player.velocityY = -16; // জাম্পের উচ্চতা
         player.jumping = true;
     }
 }
 
 function update() {
+    // গ্রাভিটি অ্যাপ্লাই
     player.velocityY += gravity;
     player.y += player.velocityY;
 
+    // মাটিতে ল্যান্ড করা নিশ্চিত করা
     if (player.y >= groundY - player.height) {
         player.y = groundY - player.height;
         player.velocityY = 0;
         player.jumping = false;
     }
 
+    // অবস্ট্যাকল মুভমেন্ট এবং কলিশন চেক
     for (let i = obstacles.length - 1; i >= 0; i--) {
-        obstacles[i].x -= 7;
+        obstacles[i].x -= 7; // গেমের স্পিড (৭)
 
+        // নিখুঁত কলিশন ডিটেকশন (ধাক্কা লাগা)
         if (
             player.x < obstacles[i].x + obstacles[i].width &&
             player.x + player.width > obstacles[i].x &&
@@ -100,33 +108,39 @@ function update() {
             return;
         }
 
+        // স্ক্রিন পার হয়ে গেলে অবস্ট্যাকল রিমুভ করা (মেমোরি বাঁচানোর জন্য)
         if (obstacles[i].x + obstacles[i].width < 0) {
             obstacles.splice(i, 1);
         }
     }
 
-    score++;
+    score++; // স্কোর বৃদ্ধি
 }
 
 function draw() {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
 
+    // সূর্য (সাজসজ্জা)
     ctx.fillStyle = "#FFD700";
     ctx.beginPath();
     ctx.arc(canvas.width - 80, 80, 40, 0, Math.PI * 2);
     ctx.fill();
 
-    ctx.fillStyle = "#228B22";
+    // মাটি (Ground)
+    ctx.fillStyle = "#228B22"; // গাঢ় সবুজ
     ctx.fillRect(0, groundY, canvas.width, groundHeight);
 
+    // প্লেয়ার (Blue Box)
     ctx.fillStyle = "#1E90FF";
     ctx.fillRect(player.x, player.y, player.width, player.height);
 
+    // অবস্ট্যাকল (Red Boxes)
     ctx.fillStyle = "#FF4500";
     obstacles.forEach(o => {
         ctx.fillRect(o.x, o.y, o.width, o.height);
     });
 
+    // স্কোরবোর্ড
     ctx.fillStyle = "#000000";
     ctx.font = "bold 22px Arial";
     ctx.fillText("Score: " + Math.floor(score / 10), 20, 40);
@@ -138,9 +152,9 @@ function gameLoop() {
     requestAnimationFrame(gameLoop);
 }
 
+// গেম শুরু
 gameLoop();
 </script>
 
 </body>
 </html>
-
