@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Endless Runner</title>
+<style>
+body {
+    margin: 0;
+    overflow: hidden;
+    background: #87CEEB;
+    font-family: Arial, sans-serif;
+}
+canvas {
+    display: block;
+}
+</style>
+</head>
+<body>
+
+<canvas id="game"></canvas>
+
+<script>
+const canvas = document.getElementById("game");
+const ctx = canvas.getContext("2d");
+
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+const groundHeight = 60;
+const groundY = canvas.height - groundHeight;
+
+let player = {
+    x: 50,
+    y: groundY - 50,
+    width: 40,
+    height: 50,
+    velocityY: 0,
+    jumping: false
+};
+
+let gravity = 0.8;
+let obstacles = [];
+let score = 0;
+let gameInterval;
+
+function createObstacle() {
+    let minHeight = 40;
+    let maxHeight = 70;
+    let obstacleHeight = Math.floor(Math.random() * (maxHeight - minHeight + 1)) + minHeight;
+    
+    obstacles.push({
+        x: canvas.width,
+        y: groundY - obstacleHeight,
+        width: 30,
+        height: obstacleHeight
+    });
+}
+
+gameInterval = setInterval(createObstacle, 1500);
+
+document.addEventListener("touchstart", (e) => {
+    e.preventDefault();
+    jump();
+});
+document.addEventListener("mousedown", jump);
+document.addEventListener("keydown", e => {
+    if (e.code === "Space") jump();
+});
+
+function jump() {
+    if (!player.jumping) {
+        player.velocityY = -16;
+        player.jumping = true;
+    }
+}
+
+function update() {
+    player.velocityY += gravity;
+    player.y += player.velocityY;
+
+    if (player.y >= groundY - player.height) {
+        player.y = groundY - player.height;
+        player.velocityY = 0;
+        player.jumping = false;
+    }
+
+    for (let i = obstacles.length - 1; i >= 0; i--) {
+        obstacles[i].x -= 7;
+
+        if (
+            player.x < obstacles[i].x + obstacles[i].width &&
+            player.x + player.width > obstacles[i].x &&
+            player.y < obstacles[i].y + obstacles[i].height &&
+            player.y + player.height > obstacles[i].y
+        ) {
+            clearInterval(gameInterval);
+            alert("Game Over! Score: " + Math.floor(score / 10));
+            location.reload();
+            return;
+        }
+
+        if (obstacles[i].x + obstacles[i].width < 0) {
+            obstacles.splice(i, 1);
+        }
+    }
+
+    score++;
+}
+
+function draw() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    ctx.fillStyle = "#FFD700";
+    ctx.beginPath();
+    ctx.arc(canvas.width - 80, 80, 40, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = "#228B22";
+    ctx.fillRect(0, groundY, canvas.width, groundHeight);
+
+    ctx.fillStyle = "#1E90FF";
+    ctx.fillRect(player.x, player.y, player.width, player.height);
+
+    ctx.fillStyle = "#FF4500";
+    obstacles.forEach(o => {
+        ctx.fillRect(o.x, o.y, o.width, o.height);
+    });
+
+    ctx.fillStyle = "#000000";
+    ctx.font = "bold 22px Arial";
+    ctx.fillText("Score: " + Math.floor(score / 10), 20, 40);
+}
+
+function gameLoop() {
+    update();
+    draw();
+    requestAnimationFrame(gameLoop);
+}
+
+gameLoop();
+</script>
+
+</body>
+</html>
+
